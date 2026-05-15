@@ -29,9 +29,14 @@ connectDB();
 const server = http.createServer(app);
 
 // Initialize Socket.io
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  process.env.LOCAL_CLIENT || "http://localhost:5173",
+].filter(Boolean);
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST"]
   }

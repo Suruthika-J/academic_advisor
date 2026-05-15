@@ -9,8 +9,20 @@ import errorMiddleware from "./middlewares/error.middleware.js";
 const app = express();
 
 // Set CORS properly before other middlewares
+// CLIENT_URL  = Vercel frontend URL (set in Render env vars for production)
+// LOCAL_CLIENT = http://localhost:5173 (always allowed for local dev)
+const allowedOrigins = [
+    process.env.CLIENT_URL,          // e.g. https://academic-advisor.vercel.app
+    process.env.LOCAL_CLIENT || "http://localhost:5173",
+].filter(Boolean); // remove undefined if CLIENT_URL not set
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+        // Allow requests with no origin (curl, Postman, server-to-server)
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.includes(origin)) return callback(null, true);
+        return callback(new Error(`CORS: origin ${origin} not allowed`));
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]

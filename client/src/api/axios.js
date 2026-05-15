@@ -1,9 +1,15 @@
 // client/src/api/axios.js
 import axios from 'axios';
 
+// In production, VITE_API_URL points to the Render backend (e.g. https://your-app.onrender.com).
+// In local development (no env var set), the Vite proxy forwards /api → localhost:5000.
+const baseURL = import.meta.env.VITE_API_URL
+  ? `${import.meta.env.VITE_API_URL}/api`
+  : '/api';
+
 // Create axios instance with base configuration
 const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
