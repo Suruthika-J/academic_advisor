@@ -11,13 +11,34 @@ import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import './AssessmentTest.css';
 
-// Sound Effects Setup (Using free hotlinkable sounds for demo)
-const sfx = {
-  correct: new Howl({ src: ['https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3'], volume: 0.5 }),
-  wrong: new Howl({ src: ['https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3'], volume: 0.5 }),
-  complete: new Howl({ src: ['https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3'], volume: 0.5 }),
-  levelUp: new Howl({ src: ['https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3'], volume: 0.6 })
+// Sound Effects Setup — uses locally hosted files in /public/sounds/
+// levelUp uses Web Audio API since the original CDN file was blocked
+const playLevelUp = () => {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523, 659, 784, 1047]; // C5 E5 G5 C6
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+      osc.start(ctx.currentTime + i * 0.12);
+      osc.stop(ctx.currentTime + i * 0.12 + 0.3);
+    });
+  } catch (_) { /* audio not supported */ }
 };
+
+const sfx = {
+  correct:  new Howl({ src: ['/sounds/correct.mp3'],  volume: 0.5 }),
+  wrong:    new Howl({ src: ['/sounds/wrong.mp3'],    volume: 0.5 }),
+  complete: new Howl({ src: ['/sounds/complete.mp3'], volume: 0.5 }),
+  levelUp:  { play: playLevelUp }   // Web Audio API — no file needed
+};
+
 
 const AssessmentTest = () => {
   const { user, updateProfile } = useAuth();
